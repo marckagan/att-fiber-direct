@@ -13,6 +13,7 @@ if [ "$3" != "--no-login" ]; then
   B=$(command -v wpa_supplicant)
   if [ -z "$B" ]; then bad "wpa_supplicant is not installed"
   elif ldd "$B" | grep -q "not found"; then bad "wpa_supplicant has missing libraries"
+  elif ! "$B" -h 2>&1 | grep -qE '^[[:space:]]*wired[[:space:]]*='; then bad "wpa_supplicant has no wired driver (a Wi-Fi-only build)"
   else ok "wpa_supplicant is installed and complete"; fi
   systemctl is-active --quiet wpa_supplicant && ok "login service is running" || bad "login service is not running"
   wpa_cli -p /var/run/wpa_supplicant -i $IF.0 status 2>/dev/null | grep -q "suppPortStatus=Authorized" \

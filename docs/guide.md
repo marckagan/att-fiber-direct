@@ -324,6 +324,7 @@ apt-get update
 apt-get install -y --no-install-recommends wpasupplicant
 wpa_supplicant -v
 ldd $(command -v wpa_supplicant) | grep "not found"     # should print nothing
+wpa_supplicant -h 2>&1 | grep -E '^[[:space:]]*wired[[:space:]]*='   # should print one line (a wired driver)
 ```
 
 ### 5.2 Certificates and settings
@@ -647,6 +648,7 @@ flowchart TD
 |---|---|---|
 | Login starts, then fails at once with no TLS lines | The stick is blocking the login, or the router is answering without the VLAN 0 tag | Check `FwdOp` is `0x00` (4.4) and the service uses `eth10.0` (5.4) |
 | `unsupported protocol` during TLS | wpa_supplicant 2.9 | Install 2.10 (5.1) |
+| Recovery does nothing, but `wpa_supplicant` exists and has no `wired` driver | The router ships its own Wi-Fi-only build (reported on some built-in-Wi-Fi routers) | Do not overwrite it; see [`references/recovery.md`](../references/recovery.md) |
 | `error while loading shared libraries` | The package does not match the Debian version | Section 6.4 |
 | `wpa_supplicant: command not found` after a restore | `libpcsclite1` is missing | Install it, and save it with the other package |
 | `Network is down` at startup | The login started before the fiber link was ready | Add the wait and retry (5.4) |

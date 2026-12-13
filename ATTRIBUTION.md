@@ -16,6 +16,8 @@ the latest state; a skill cannot stay as current as a maintained guide.
   and `scripts/restore.sh` is modelled on its reinstall service. Now carries
   UniFi OS 6 (Debian 13) steps, a UniFi OS 5-to-6 move, and a workaround for
   routers with built-in Wi-Fi whose login package can clash.
+  The "router ships its own Wi-Fi-only `wpa_supplicant`" case (issue #34, reported by
+  johnmaguire) is what led to the `wired`-driver check in the scripts.
 
 - **drifterxe/Bypassing-AT-T-s-BGW320-500-Gateway-with-Unifi-Cloud-Gateway-UCG-Fiber-Using-wpa_supplicant**
   — https://github.com/drifterxe/Bypassing-AT-T-s-BGW320-500-Gateway-with-Unifi-Cloud-Gateway-UCG-Fiber-Using-wpa_supplicant

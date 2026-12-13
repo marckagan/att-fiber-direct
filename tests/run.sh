@@ -24,12 +24,15 @@ mk() {
   [ $c = nopkgs ] && rm $R/data/att-bypass/packages/trixie/w.deb
   echo 1 > $R/sys/class/net/eth10/carrier
   printf '#!/bin/bash\necho "systemctl $*" >> %s/calls\n[ "$1" = is-active ] && { [ %s = healthy ]; exit; }; exit 0\n' $R $c > $R/bin/systemctl
-  printf '#!/bin/bash\necho "dpkg $*" >> %s/calls\nprintf "#!/bin/bash\\n" > %s/bin/wpa_supplicant; chmod +x %s/bin/wpa_supplicant\n[ %s = badlib ] || touch %s/good\n' $R $R $R $c $R > $R/bin/dpkg
+  printf '#!/bin/bash\n[ "$1" = -h ] && printf "drivers:\\n  wired = Wired Ethernet driver\\n"\n:\n' > $R/wired.tpl
+  printf '#!/bin/bash\n[ "$1" = -h ] && printf "drivers:\\n  nl80211 = Linux nl80211/cfg80211\\n"\n:\n' > $R/wifi.tpl
+  printf '#!/bin/bash\necho "dpkg $*" >> %s/calls\ncp %s/wired.tpl %s/bin/wpa_supplicant; chmod +x %s/bin/wpa_supplicant\n[ %s = badlib ] || touch %s/good\n' $R $R $R $R $c $R > $R/bin/dpkg
   printf '#!/bin/bash\n[ -f %s/good ] && echo "libssl.so.3 => /x" || echo "libssl.so.1.1 => not found"\n' $R > $R/bin/ldd
   printf '#!/bin/bash\n[ %s = nologin ] || echo "eth10.0: CTRL-EVENT-EAP-SUCCESS EAP authentication completed"\n' $c > $R/bin/journalctl
   printf '#!/bin/bash\n:\n' > $R/bin/sleep
   printf '#!/bin/bash\n[ "$1" = download ] && { touch wpasupplicant_x.deb libpcsclite1_x.deb; exit 0; }; exit 0\n' > $R/bin/apt-get
-  [ $c = healthy ] || [ $c = kept ] && { printf '#!/bin/bash\n' > $R/bin/wpa_supplicant; touch $R/good; }
+  [ $c = healthy ] && { cp $R/wired.tpl $R/bin/wpa_supplicant; touch $R/good; }
+  [ $c = wifionly ] && { cp $R/wifi.tpl $R/bin/wpa_supplicant; touch $R/good; }
   chmod +x $R/bin/*
 }
 run() { # scenario script args...
@@ -46,6 +49,8 @@ mk newos;   run newos   restore.sh;  t "new Debian release, no saved package: st
 mk badlib;  run badlib  restore.sh;  t "wrong package (missing libssl): reports the library" 1 $RC "libssl.so.1.1"
 mk nofile;  run nofile  restore.sh;  t "a saved file is missing: stops"           1 $RC "missing from"
 mk nologin; run nologin restore.sh;  t "AT&T never accepts the login: says so"    1 $RC "Not logged in yet"
+mk wifionly; run wifionly restore.sh; t "router's own Wi-Fi-only build: refuses to overwrite it" 1 $RC "no wired driver"
+grep -q "dpkg -i" $WORK/wifionly/calls 2>/dev/null && { FAIL=$((FAIL+1)); echo "  FAIL  overwrote the Wi-Fi-only build"; } || { PASS=$((PASS+1)); echo "  PASS  left the router's own file alone"; }
 mk nopkgs;  run nopkgs  restore.sh;  t "no packages saved at all: stops clearly" 1 $RC "no saved packages"
 
 echo "att-check.sh"
@@ -69,6 +74,8 @@ echo 0 > $WORK/healthy/sys/class/net/eth10/carrier; run healthy att-check.sh eth
 echo 1 > $WORK/healthy/sys/class/net/eth10/carrier
 printf '#!/bin/bash\nexit 1\n' > $WORK/healthy/bin/ping; run healthy att-check.sh eth10 722; t "no internet through the WAN: flagged" 1 $RC "no internet through"
 printf '#!/bin/bash\n' > $WORK/healthy/bin/ip; run healthy att-check.sh eth10 722; t "no IP address on the WAN: flagged" 1 $RC "has no IP address"
+cp $WORK/healthy/wifi.tpl $WORK/healthy/bin/wpa_supplicant; run healthy att-check.sh eth10 722; t "Wi-Fi-only wpa_supplicant: flagged" 1 $RC "no wired driver"
+cp $WORK/healthy/wired.tpl $WORK/healthy/bin/wpa_supplicant
 OUT=$(bash "$S/att-check.sh" 2>&1); RC=$?;      t "missing arguments: asks for them"          1 $RC "give the stick port"
 
 echo "save-recovery.sh"
@@ -80,6 +87,7 @@ sv() { # case: ok | notrunning | badlib | notauth | nofiles | nodl
   [ $c = notrunning ] && printf '#!/bin/bash\n[ "$1" = is-active ] && exit 3; exit 0\n' > $R/bin/systemctl
   [ $c = badlib ] && printf '#!/bin/bash\necho "libssl.so.1.1 => not found"\n' > $R/bin/ldd
   [ $c = notauth ] && printf '#!/bin/bash\necho "suppPortStatus=Unauthorized"\n' > $R/bin/wpa_cli
+  [ $c = nowired ] && cp $R/wifi.tpl $R/bin/wpa_supplicant
   [ $c = nofiles ] && rm $R/etc/wpa_supplicant/openssl.cnf
   [ $c = nodl ] && printf '#!/bin/bash\nexit 0\n' > $R/bin/apt-get
   chmod +x $R/bin/*
@@ -93,6 +101,7 @@ grep -q "enable att-bypass-restore.service" $WORK/healthy/calls && PASS=$((PASS+
 sv notrunning; t "login not running: refuses to save"           1 $RC "not running. Nothing was saved"
 sv badlib;     t "missing libraries: refuses to save"           1 $RC "missing libraries. Nothing was saved"
 sv notauth;    t "not logged in: refuses to save"               1 $RC "not logged in"
+sv nowired;    t "no wired driver: refuses to save"            1 $RC "no wired driver"
 sv nofiles;    t "a needed file missing: refuses to save"       1 $RC "is missing. Nothing was saved"
 sv nodl;       t "package download fails: warns, exits non-zero" 1 $RC "could not be downloaded"
 [ -f $WORK/healthy/data/att-bypass/packages/trixie/old.deb ] && PASS=$((PASS+1)) && echo "  PASS  a failed download keeps the old good package" || { FAIL=$((FAIL+1)); echo "  FAIL  failed download removed the saved package"; }

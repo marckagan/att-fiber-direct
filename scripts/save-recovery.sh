@@ -11,6 +11,7 @@ stop() { echo "STOP: $*"; exit 1; }
 # Only save something that works: a saved broken setup would be restored at every boot.
 systemctl is-active --quiet wpa_supplicant || stop "the login service is not running. Nothing was saved."
 ldd "$(command -v wpa_supplicant)" | grep -q "not found" && stop "wpa_supplicant has missing libraries. Nothing was saved."
+wpa_supplicant -h 2>&1 | grep -qE '^[[:space:]]*wired[[:space:]]*=' || stop "wpa_supplicant has no wired driver. Nothing was saved."
 wpa_cli -p /var/run/wpa_supplicant -i $IF.0 status 2>/dev/null | grep -q "suppPortStatus=Authorized" || stop "not logged in to AT&T. Nothing was saved."
 for f in "$HERE/restore.sh" "$HERE/att-bypass-restore.service" "$W/openssl.cnf" "$W/conf/wpa_supplicant.conf" "$SVC/wpa_supplicant.service.d/override.conf"; do
   [ -f "$f" ] || stop "$f is missing. Nothing was saved."; done

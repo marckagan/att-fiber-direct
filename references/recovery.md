@@ -89,3 +89,28 @@ connection the morning after each one.
   duplicating config inside scripts.
 - **A backup WAN hides a dead AT&T link.** Check the link itself, not just
   "internet".
+
+## Routers with their own wpa_supplicant
+
+Some routers (reported on the Dream Router 7 with UniFi OS 6, community issue evie-lau #34) ship
+UniFi's own `/usr/sbin/wpa_supplicant`. It is a **Wi-Fi-only** build: it starts fine and has no
+missing libraries, but it has no `wired` driver, so it cannot do the 802.1X login on a cable.
+
+Two things follow:
+
+- A recovery that only asks "is the file there?" never runs, because the file is always there.
+  `restore.sh` asks instead whether the login **service** is running, then whether the installed
+  program can actually do the job (no missing libraries **and** a `wired` driver).
+- Installing the Debian package over that file would replace UniFi's own build, which the router's
+  Wi-Fi may depend on. So `restore.sh` stops with a message instead of overwriting it.
+
+Check yours with:
+
+```bash
+wpa_supplicant -h 2>&1 | grep -E '^[[:space:]]*wired[[:space:]]*='     # should print one line
+```
+
+If it prints nothing, keep the Debian build in a separate folder and run that copy from your own
+service (the reported fix: unpack the `.deb` with `dpkg-deb -x` under `/data` and set
+`LD_LIBRARY_PATH`). **This path is not tested here**: the scripts were only run on a UDM Pro,
+which has no built-in Wi-Fi build, and are checked for this case in simulation only.

@@ -14,7 +14,7 @@ Then work the tree top-down. Each step depends on the one above it.
    clean, green SC/APC plug.
 2. **Stick registered?** (state O5) — if not: check the cloned identity and signal
    (serial, hardware version, RX power). See `stick.md` §2, §5.
-3. **Login program running, no missing libraries?** — if not: run the recovery
+3. **Login program running, no missing libraries, and a `wired` driver?** — if not: run the recovery
    (`restore.sh`); after a big update get the matching package (`recovery.md`).
 4. **Login succeeded?** (`EAP-SUCCESS` in the log) — if not: restart the login,
    then check `FwdOp` is `0x00` on the stick (`stick.md` §4).

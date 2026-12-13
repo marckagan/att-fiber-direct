@@ -25,6 +25,7 @@ apt-get update
 apt-get install -y --no-install-recommends wpasupplicant
 wpa_supplicant -v
 ldd "$(command -v wpa_supplicant)" | grep "not found"     # should print nothing
+wpa_supplicant -h 2>&1 | grep -E '^[[:space:]]*wired[[:space:]]*='   # should print one line
 ```
 
 Also install `libpcsclite1` — the login program needs it, and if it's missing

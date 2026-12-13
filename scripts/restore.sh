@@ -15,12 +15,21 @@ if systemctl is-active --quiet wpa_supplicant; then say "Already running. Nothin
 # 1. Package: use the folder that matches this Debian release
 . "$R/etc/os-release"
 P="$D/packages/$VERSION_CODENAME"
-works() { command -v wpa_supplicant >/dev/null && ! ldd "$(command -v wpa_supplicant)" | grep -q "not found"; }
+# Present, complete (no missing libraries) AND able to do wired 802.1X. A Wi-Fi-only build
+# (UniFi ships one on some routers) is present and loads fine, but cannot log in on a wire.
+has_wired() { wpa_supplicant -h 2>&1 | grep -qE '^[[:space:]]*wired[[:space:]]*='; }
+works() { command -v wpa_supplicant >/dev/null && ! ldd "$(command -v wpa_supplicant)" | grep -q "not found" && has_wired; }
+if command -v wpa_supplicant >/dev/null && ! ldd "$(command -v wpa_supplicant)" | grep -q "not found" && ! has_wired; then
+  # Installing the Debian package would overwrite the router's own file, which its Wi-Fi may need.
+  say "ERROR: $(command -v wpa_supplicant) has no wired driver (a Wi-Fi-only build, probably the router's own)."
+  say "Not overwriting it. See references/recovery.md, 'Routers with their own wpa_supplicant'."
+  exit 1
+fi
 if ! works; then
   if ls "$P"/*.deb >/dev/null 2>&1; then say "Installing packages from $P"; dpkg -i --force-confold "$P"/*.deb
   else say "ERROR: no saved packages for '$VERSION_CODENAME'. See references/recovery.md, 'After a major update'."; exit 1; fi
 fi
-works || { say "ERROR: wpa_supplicant still has missing files:"; ldd "$(command -v wpa_supplicant)" | grep "not found"; exit 1; }
+works || { say "ERROR: wpa_supplicant is still not usable. Missing files (if any):"; ldd "$(command -v wpa_supplicant)" | grep "not found"; has_wired || say "It also has no wired driver."; exit 1; }
 
 # 2. Certificates and settings
 mkdir -p "$W/conf" "$OV"
