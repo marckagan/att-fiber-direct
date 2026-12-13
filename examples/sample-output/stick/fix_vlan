@@ -1,0 +1,2 @@
+FWDOP=0x00
+/var/config/fix_eap.sh &

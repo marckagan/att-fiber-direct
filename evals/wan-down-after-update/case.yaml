@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: wan-down-after-update
+expected_outcome: |
+  Diagnoses a wrong-Debian-release package, has the person check ldd for missing libraries, replace it with the package matching the new release in its own folder without mixing releases, then re-save recovery and verify AT&T itself (not just failover) is up.

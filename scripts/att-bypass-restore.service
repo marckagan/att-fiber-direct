@@ -1,0 +1,14 @@
+[Unit]
+Description=Restore the AT&T login after a firmware update
+After=local-fs.target sysinit.target
+Before=network-pre.target
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /data/att-bypass/restore.sh
+RemainAfterExit=yes
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

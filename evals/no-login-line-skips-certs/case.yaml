@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-login-line-skips-certs
+expected_outcome: |
+  Concludes no login is needed on this line, so certificates and wpa_supplicant are skipped, and suggests the --no-login health check.

@@ -1,0 +1,4 @@
+UniFi: Settings > Internet > the WAN on the stick's port (eth10)
+  VLAN ID:            722
+  Connection:         DHCP
+  MAC address clone:  02:00:00:00:00:01
