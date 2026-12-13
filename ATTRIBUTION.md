@@ -62,7 +62,8 @@ the latest state; a skill cannot stay as current as a maintained guide.
 - **AndreZiviani/odi-oss** — https://github.com/AndreZiviani/odi-oss
   Deep notes on the ODI/Realtek stick, including AT&T's VLAN 0 login and the
   `FwdOp` setting that opens the path for it (issue 301), and the same
-  unrequested TV multicast seen on another line (issue 547).
+  unrequested TV multicast seen on another line (issue 547), and the odi-oss
+  firmware's own persistent `GPON_MCAST_DROP` setting that came out of it.
 
 - **hack-gpon** — https://hack-gpon.org/ (the ODI DFP-34X-2C2 and Nokia G-010G-A
   pages): hardware notes on the stick and the ONT it clones.

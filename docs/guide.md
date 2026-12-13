@@ -35,7 +35,7 @@ This guide replaces AT&T's residential gateway with a small fiber stick that plu
 AT&T's gateways have no true bridge mode. "IP Passthrough" hands your router the public IP address, but the gateway still sits in the path, still tracks connections, and is one more box to power and restart. Removing it leaves one router in charge.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph B["Before: AT&T equipment in the path"]
     direction LR
     F1["Fiber"] --> ONT["AT&T ONT<br/>fiber to Ethernet"] --> GW["AT&T gateway<br/>logs in to AT&T"] --> R1["Your router<br/>behind the gateway"]
@@ -44,7 +44,6 @@ flowchart LR
     direction LR
     F2["Fiber"] --> ST["Fiber stick (SFP)<br/>identifies itself as your old ONT"] --> R2["Router<br/>logs in with your certificates"]
   end
-  B ~~~ A
   style ONT fill:#FCE4D6,stroke:#C55A11
   style GW fill:#FCE4D6,stroke:#C55A11
   style ST fill:#E2EFDA,stroke:#548235
@@ -126,20 +125,10 @@ Two separate checks stand between your router and the internet. The stick must l
 
 ```mermaid
 flowchart LR
-  ATT["AT&T network"]
-  subgraph S["Fiber stick"]
-    P1["passes"]
-    P2["passes"]
-    P3["optional filter: drops"]
-  end
-  subgraph R["Router (eth10)"]
-    L["eth10.0<br/>login program"]
-    W["eth10.VLAN<br/>WAN connection"]
-    N["nothing arrives"]
-  end
-  ATT <-- "Login (802.1X), VLAN 0" --> P1 <--> L
-  ATT <-- "Your internet, your VLAN number" --> P2 <--> W
-  ATT -. "TV streams: one-way, unrequested" .-> P3 -.-x N
+  ATT["AT&T network"] <-->|"Login (802.1X), VLAN 0"| L["Stick passes it<br/>router: eth10.0, the login program"]
+  ATT <-->|"Your internet, your VLAN number"| W["Stick passes it<br/>router: eth10.VLAN, the WAN connection"]
+  ATT -.->|"TV streams: one-way, unrequested"| X["Optional filter on the stick<br/>drops them: nothing reaches the router"]
+  style X fill:#FCE4D6,stroke:#C55A11
 ```
 
 | Interface | VLAN | Carries | Created by |
@@ -571,13 +560,13 @@ sleep 5
 kill -9 $p 2>/dev/null
 ```
 
+**After a stick restart (measured once):**
+
 ```mermaid
-timeline
-  title After a stick restart (measured once)
-  0 s : Stick restarts
-  about 60 s : Login path opened
-  156 s : Internet back
-  about 3 min : Filter turns on
+flowchart LR
+  T0["0 s<br/>Stick restarts"] --> T1["about 60 s<br/>Login path opened"] --> T2["156 s (measured)<br/>Internet back"] --> T3["about 3 min<br/>TV filter turns on"]
+  style T2 fill:#E2EFDA,stroke:#548235
+  style T3 fill:#FCE4D6,stroke:#C55A11
 ```
 
 The order matters: login first, filter second. A complete AT&T login also worked with the filter already on.
@@ -728,4 +717,4 @@ This setup stands on the work of the community guides below. They are worth read
 - [hack-gpon: ODI DFP-34X-2C2 and Nokia G-010G-A](https://hack-gpon.org): hardware notes on the stick and the ONT.
 - [Anime4000/RTL960x](https://github.com/Anime4000/RTL960x): the stick's chip family, its firmware image, commands and the built-in `fix_vlan_tag.sh`.
 - [odi-oss](https://github.com/AndreZiviani/odi-oss) issue 301: AT&T's VLAN 0 login and the `FwdOp` setting that opens the path for it.
-- [odi-oss](https://github.com/AndreZiviani/odi-oss) issue 547: the same unrequested TV traffic seen on another line.
+- [odi-oss](https://github.com/AndreZiviani/odi-oss) issue 547: the same unrequested TV traffic seen on another line. The maintainer added a persistent `GPON_MCAST_DROP` setting for the odi-oss firmware (reported in that issue as a v1.21.0-beta.1 feature). This guide's `diag` command is for the stick's stock firmware.
