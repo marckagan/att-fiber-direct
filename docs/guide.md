@@ -35,15 +35,11 @@ This guide replaces AT&T's residential gateway with a small fiber stick that plu
 AT&T's gateways have no true bridge mode. "IP Passthrough" hands your router the public IP address, but the gateway still sits in the path, still tracks connections, and is one more box to power and restart. Removing it leaves one router in charge.
 
 ```mermaid
-flowchart TB
-  subgraph B["Before: AT&T equipment in the path"]
-    direction LR
-    F1["Fiber"] --> ONT["AT&T ONT<br/>fiber to Ethernet"] --> GW["AT&T gateway<br/>logs in to AT&T"] --> R1["Your router<br/>behind the gateway"]
-  end
-  subgraph A["After: one small stick in your own router"]
-    direction LR
-    F2["Fiber"] --> ST["Fiber stick (SFP)<br/>identifies itself as your old ONT"] --> R2["Router<br/>logs in with your certificates"]
-  end
+flowchart LR
+  L1(["BEFORE"]) --- F1["Fiber"] --> ONT["AT&T ONT<br/>fiber to Ethernet"] --> GW["AT&T gateway<br/>logs in to AT&T"] --> R1["Your router<br/>behind the gateway"]
+  L2(["AFTER"]) --- F2["Fiber"] --> ST["Fiber stick (SFP)<br/>acts as your old ONT"] --> R2["Your router<br/>logs in with your certificates"]
+  style L1 fill:#FCE4D6,stroke:#C55A11
+  style L2 fill:#E2EFDA,stroke:#548235
   style ONT fill:#FCE4D6,stroke:#C55A11
   style GW fill:#FCE4D6,stroke:#C55A11
   style ST fill:#E2EFDA,stroke:#548235
@@ -125,9 +121,9 @@ Two separate checks stand between your router and the internet. The stick must l
 
 ```mermaid
 flowchart LR
-  ATT["AT&T network"] <-->|"Login (802.1X), VLAN 0"| L["Stick passes it<br/>router: eth10.0, the login program"]
-  ATT <-->|"Your internet, your VLAN number"| W["Stick passes it<br/>router: eth10.VLAN, the WAN connection"]
-  ATT -.->|"TV streams: one-way, unrequested"| X["Optional filter on the stick<br/>drops them: nothing reaches the router"]
+  ATT["AT&T network"] <-->|"Login (802.1X), VLAN 0"| L["eth10.0<br/>login program"]
+  ATT <-->|"Your internet, your VLAN"| W["eth10.VLAN<br/>WAN connection"]
+  ATT -.->|"TV streams, unrequested"| X["Stick filter<br/>drops them"]
   style X fill:#FCE4D6,stroke:#C55A11
 ```
 
@@ -136,6 +132,8 @@ flowchart LR
 | `eth10` | none | The physical SFP+ port (Port 11 on a UDM Pro) | The router |
 | `eth10.0` | 0 | The AT&T login (802.1X EAP-TLS) | The login service |
 | `eth10.<VLAN>` | yours | Internet traffic | UniFi, when you set the VLAN on the WAN |
+
+In the diagram, the stick passes the login and internet lanes straight through to the router. The optional filter on the stick (section 7) drops the TV streams, so nothing from them reaches the router.
 
 **The key detail is VLAN 0.** AT&T tags its login messages with VLAN 0. If the router answers from `eth10` without the tag, AT&T ignores it and the login fails with no useful error.
 
