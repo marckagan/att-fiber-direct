@@ -109,6 +109,8 @@ any UniFi OS update, run the health check and confirm the AT&T WAN itself has a
 public IP — a second WAN can keep the house online while AT&T is down, so
 "the internet works" is not proof.
 
+A human-readable walkthrough with diagrams lives in `docs/guide.md`; point people to it when they want to read the whole process rather than be guided through it.
+
 ## The scripts
 
 **Where scripts run:** `att-check.sh`, `restore.sh`, `save-recovery.sh` and `tv-filter.sh` run **on the router** (copy them over with `scp`, then run them there). `make-config.sh` runs on **your computer**, offline, and writes the files you then copy to the router and stick.

@@ -9,6 +9,8 @@ Tested on one line: a UDM Pro on UniFi OS 6 (Debian 13), an ODI DFP-34X-2C2
 guarantee.** AT&T does not support this, and a wrong step can take the
 connection down. It is not affiliated with AT&T or Ubiquiti.
 
+**New here? Start with the [step-by-step guide](docs/guide.md)** (diagrams included). The rest of this repo is the same knowledge packaged for Claude, plus scripts you can run yourself.
+
 ## Use it responsibly
 
 - Only clone equipment AT&T issued **to you**, for **your own** line.
@@ -19,6 +21,7 @@ connection down. It is not affiliated with AT&T or Ubiquiti.
 
 | Path | What |
 |---|---|
+| [`docs/guide.md`](docs/guide.md) | The full human-readable guide, with Mermaid diagrams (PNG copies in `docs/img/`) |
 | `SKILL.md` | The skill: when to use it and how to work through a setup or an outage |
 | `references/` | One file per stage: overview, stick, router, recovery, TV filter, troubleshooting |
 | `scripts/` | Health check, config generator, recovery script + service, TV filter |
@@ -48,3 +51,7 @@ bash tests/run.sh                                    # sanity-check the scripts,
   The recovery script has never been run through a real firmware update.
 - Some steps (certificate export, stick firmware) are deliberately left to the
   linked guides.
+
+## License
+
+[MIT](LICENSE). Provided as is, with no warranty. You are responsible for what you do to your own line and equipment.
